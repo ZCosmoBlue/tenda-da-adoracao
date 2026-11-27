@@ -1,14 +1,24 @@
 import type {ChurchSettings} from '@/lib/church-settings';
 
-export default function FirstVisit({settings}:{settings:ChurchSettings}){
- return <section className="section first-visit" id="primeira-visita" aria-labelledby="visit-title">
-  <div className="section-label"><span className="line"/> SUA PRIMEIRA VEZ NA TENDA</div>
+export default function FirstVisit({settings}:{settings:ChurchSettings}) {
+ return <section className="section first-visit visit-destination" id="primeira-visita" aria-labelledby="visit-title">
+  <span id="boas-vindas" aria-hidden="true"/>
+  <div className="section-label"><span className="line"/> VISITE A TENDA</div>
   <div className="visit-grid">
-   <div className="visit-intro"><h2 id="visit-title">Pode chegar.<br/><em>Há lugar para você.</em></h2><p>Conheça nossos encontros e escolha um dia para estar com a gente. Você e sua família são bem-vindos.</p><a className="button light" href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">Abrir localização <span aria-hidden="true">↗</span></a>{settings.whatsapp&&<a className="visit-contact" href={'https://wa.me/'+settings.whatsapp} target="_blank" rel="noopener noreferrer">Tire suas dúvidas pelo WhatsApp ↗</a>}</div>
-   <div className="visit-guide">
-    <article><span aria-hidden="true">01</span><div><h3>Escolha seu encontro</h3><ul>{settings.services.map((service,i)=><li key={i}><strong>{service.name}</strong><span>{service.day} · {service.time.replace(':','h')}</span></li>)}</ul><p className="visit-timezone">Horários de Porto Velho.</p></div></article>
-    <article><span aria-hidden="true">02</span><div><h3>Encontre a Tenda</h3><address>{settings.address}</address><p>Abra a localização para planejar seu caminho até a igreja.</p></div></article>
-    <article><span aria-hidden="true">03</span><div><h3>Venha conhecer a comunidade</h3><p>Um convite para adorar a Deus, fortalecer a fé e compartilhar momentos em família.</p><a href="#galeria">Conheça nossos momentos <span aria-hidden="true">→</span></a></div></article>
+   <div className="visit-intro">
+    <h2 id="visit-title">Esperamos<br/><em>por você.</em></h2>
+    <p>Venha participar de um culto e conhecer nossa comunidade. Você e sua família são bem-vindos.</p>
+    <a className="visit-schedule" href="#cultos">Consultar dias e horários <span aria-hidden="true">↑</span></a>
+   </div>
+   <div className="visit-location">
+    <span className="visit-location-label">NOSSO ENDEREÇO</span>
+    <h3>Tenda da Adoração</h3>
+    <address>{settings.address}</address>
+    <a className="button light" href={settings.mapsUrl} target="_blank" rel="noopener noreferrer">Traçar rota no Google Maps <span aria-hidden="true">↗</span></a>
+    {(settings.whatsapp||settings.instagram)&&<div className="visit-links">
+     {settings.whatsapp&&<a href={'https://wa.me/'+settings.whatsapp} target="_blank" rel="noopener noreferrer">Fale com a igreja pelo WhatsApp ↗</a>}
+     {settings.instagram&&<a href={settings.instagram} target="_blank" rel="noopener noreferrer">Acompanhe no Instagram ↗</a>}
+    </div>}
    </div>
   </div>
  </section>;
