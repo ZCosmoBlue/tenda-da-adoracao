@@ -1,4 +1,7 @@
-# Preparação para lançamento — 15/11/2026
+# Preparação para lançamento
+O site já tem endereço na Cloudflare. Antes de divulgar a nova versão, testar o fluxo de recuperação implementado e a cópia manual em lotes. Ao trocar de domínio, atualizar app/layout.tsx e as URLs no Supabase. Confirmar o nome bancário de cada favorecido com a tesouraria antes de exibi-lo. Validar as autorizações de imagem, principalmente de crianças.
+
+## Histórico de 15/11/2026
 
 ## Concluído
 

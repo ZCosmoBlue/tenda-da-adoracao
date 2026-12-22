@@ -6,7 +6,7 @@ import ScrollReveal from './scroll-reveal';
 import HomeMotion from './home-motion';
 import FirstVisit from './first-visit';
 import Contributions from './contributions';
-export default function Home(){const [settings,setSettings]=useState<ChurchSettings>(defaults),[settingsError,setSettingsError]=useState(false),[now,setNow]=useState(Date.now());useEffect(()=>{let active=true;const load=()=>fetch('/api/settings').then(r=>{if(!r.ok)throw Error();return r.json() as Promise<ChurchSettings>}).then(data=>{if(active){setSettings(data);setSettingsError(false);}}).catch(()=>{if(active)setSettingsError(true);});void load();const timer=setInterval(()=>{setNow(Date.now());void load();},60000);return()=>{active=false;clearInterval(timer);};},[]);return <><ScrollReveal/><HomeMotion/>
+export default function Home(){const [settings,setSettings]=useState<ChurchSettings>(defaults),[settingsError,setSettingsError]=useState(false),[now,setNow]=useState(0);useEffect(()=>{let active=true;const load=()=>fetch('/api/settings').then(r=>{if(!r.ok)throw Error();return r.json() as Promise<ChurchSettings>}).then(data=>{if(active){setNow(Date.now());setSettings(data);setSettingsError(false);}}).catch(()=>{if(active)setSettingsError(true);});void load();const timer=setInterval(()=>{setNow(Date.now());void load();},60000);return()=>{active=false;clearInterval(timer);};},[]);return <><ScrollReveal/><HomeMotion/>
   <a className="skip" href="#conteudo">Pular para o conteúdo</a>
   <header className="header">
     <a className="brand" href="#inicio" aria-label="Tenda da Adoração — início"><span className="brand-logo"><img src="logo.jpeg" alt="" width="500" height="500"/></span><span>TENDA<span className="brand-sub">DA ADORAÇÃO</span></span></a>
@@ -22,6 +22,13 @@ export default function Home(){const [settings,setSettings]=useState<ChurchSetti
     <section className="essence section" id="essencia" aria-labelledby="essence-title"><div className="section-label"><span className="line"></span> NOSSA ESSÊNCIA</div><div className="essence-grid"><h2 id="essence-title">A fé nos une.<br/>O amor nos faz<br/><em>família.</em></h2><div className="essence-copy"><p className="lead">Adoração, acolhimento e cuidado com as famílias.</p><p>Na Tenda, nos reunimos para ouvir a Palavra, orar e compartilhar a vida em comunidade.</p><p>Você pode começar participando de um dos nossos cultos. Será um prazer receber você.</p></div></div></section>
     <section className="services section" id="cultos" aria-labelledby="services-title"><div className="section-label"><span className="line"></span> NOSSOS ENCONTROS</div><div className="family-heading"><h2 id="services-title">Nossos <em>cultos.</em></h2><p>Encontros semanais.<br/>Horários de Porto Velho.</p></div><div className="service-list">{settings.services.map((service,i)=><article key={i}><div className="service-day">{service.day}</div><h3>{service.name}</h3><span className="service-time">{service.time.replace(':','h')}</span></article>)}</div></section>
     <Community/><Contributions/><FirstVisit settings={settings}/>
+    <section id="privacidade" className="section" aria-label="Privacidade e fotos">
+      <details><summary>Privacidade e uso de imagens</summary>
+      <p>As fotos de eventos e as legendas publicadas na galeria podem ser vistas por qualquer visitante. Para pedir a retirada de uma foto ou a correção de uma informação, indique o álbum, a data e a imagem à equipe da igreja. Não envie documentos ou dados bancários.</p>
+      <p>{settings.whatsapp?<a href={'https://wa.me/'+settings.whatsapp} target="_blank" rel="noopener noreferrer">Falar com a igreja pelo WhatsApp ↗</a>:'Fale com a equipe na igreja em '+settings.address+'.'}</p>
+      <p>O painel usa cookies para manter a sessão e guarda rascunhos de texto no dispositivo. A hospedagem utiliza Cloudflare e o acesso administrativo, o banco de dados e as fotos utilizam Supabase. Links externos seguem as regras dos respectivos serviços.</p>
+      </details>
+    </section>
   </main>
-  <footer><a className="footer-title" href="#inicio">TENDA DA ADORAÇÃO</a><p>Uma igreja reestruturando famílias.</p><a href="#contribua">Contribua via Pix</a><a href="/administrador">Área de publicação ↗</a></footer>
+  <footer><a className="footer-title" href="#inicio">TENDA DA ADORAÇÃO</a><p>Uma igreja reestruturando famílias.</p><a href="#contribua">Contribua via Pix</a><a href="#privacidade">Privacidade e fotos</a><a href="/administrador">Área de publicação ↗</a></footer>
 </>;}

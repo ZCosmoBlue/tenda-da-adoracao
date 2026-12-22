@@ -11,7 +11,7 @@ export async function input<T>(request:Request,schema:z.ZodType<T>):Promise<T>{
 }
 // Auth handles unauthenticated sign-in limits. Sensitive member actions have
 // persistent, atomic per-user counters in Postgres.
-export async function limit(key:string,_max=8){
+export async function limit(key:string){
  const action=key.split(':')[0];
  if(!['password','invite','users'].includes(action))throw new Error('Unknown limit action');
  const db=await memberDatabase();const {data,error}=await db.rpc('church_consume_limit',{action_name:action});databaseError(error);

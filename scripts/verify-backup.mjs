@@ -24,7 +24,7 @@ export function verifyBackup(input){
   counts.set(p.entry_id,(counts.get(p.entry_id)??0)+1);if(counts.get(p.entry_id)>40)throw Error('Limite de fotos excedido.');
   const file=files.get(p.object_key);if(!file||file.mime!==p.mime||file.size!==p.size)throw Error('Metadados da foto não conferem.');
   const bytes=Buffer.from(file.base64,'base64');total+=bytes.length;
-  if(total>32*1024*1024||bytes.length!==p.size||bytes.toString('base64')!==file.base64||createHash('sha256').update(bytes).digest('hex')!==file.sha256)throw Error('Foto corrompida ou backup acima do limite.');
+  if(total>128*1024*1024||bytes.length!==p.size||bytes.toString('base64')!==file.base64||createHash('sha256').update(bytes).digest('hex')!==file.sha256)throw Error('Foto corrompida ou backup acima do limite.');
  }
  return data;
 }
@@ -38,13 +38,13 @@ export function recoverySql(data){
 async function main(){
  const [, ,filename,flag,destination]=process.argv;
  if(!filename||(flag&&flag!=='--extract')||(flag&&!destination))throw Error('Uso: node scripts/verify-backup.mjs ARQUIVO.json [--extract NOVA_PASTA]');
- const path=resolve(filename);if((await stat(path)).size>64*1024*1024)throw Error('Arquivo excede 64 MB.');
+ const path=resolve(filename);if((await stat(path)).size>224*1024*1024)throw Error('Arquivo excede 224 MiB.');
  const data=verifyBackup(JSON.parse(await readFile(path,'utf8')));
  if(flag){
   const target=resolve(destination);await mkdir(target); // Refuse an existing output directory.
   for(const file of data.files){const [folder,name]=file.object_key.split('/');await mkdir(join(target,'church-photos',folder),{recursive:true});await writeFile(join(target,'church-photos',folder,name),Buffer.from(file.base64,'base64'),{flag:'wx'});}
   await writeFile(join(target,'recovery-review.sql'),recoverySql(data),{flag:'wx'});
-  await writeFile(join(target,'content.json'),JSON.stringify({...data,files:data.files.map(({base64,...file})=>file)},null,2),{flag:'wx'});
+  await writeFile(join(target,'content.json'),JSON.stringify({...data,files:data.files.map(({object_key,mime,size,sha256})=>({object_key,mime,size,sha256}))},null,2),{flag:'wx'});
  }
  console.log(`Backup íntegro: ${data.entries.length} publicações, ${data.photos.length} fotos e ${data.settings.length} configuração. Nenhum dado remoto foi alterado.`);
 }

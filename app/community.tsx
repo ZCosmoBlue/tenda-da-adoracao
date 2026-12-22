@@ -8,11 +8,11 @@ import {dateLabel} from '@/lib/models';
 import {upcomingEvents} from '@/lib/upcoming-events';
 export default function Community(){
  const [entries,setEntries]=useState<Entry[]>([]),[error,setError]=useState(false),[loading,setLoading]=useState(true),[selected,setSelected]=useState<Entry|null>(null);
- const [photoIndex,setPhotoIndex]=useState(0),[now,setNow]=useState(Date.now());
+ const [photoIndex,setPhotoIndex]=useState(0),[now,setNow]=useState(0);
  function openEntry(entry:Entry){setPhotoIndex(0);setSelected(entry);}
  function navigatePhoto(step:number){if(selected?.photos.length)setPhotoIndex(index=>(index+step+selected.photos.length)%selected.photos.length);}
- async function load(){setLoading(true);setError(false);try{const r=await fetch('/api/entries');if(!r.ok)throw Error();setEntries(await r.json());}catch{setError(true);}finally{setLoading(false);}}
- useEffect(()=>{void load();const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer);},[]);
+ async function load(){setLoading(true);setError(false);try{const r=await fetch('/api/entries');if(!r.ok)throw Error();const rows=await r.json() as Entry[];setNow(Date.now());setEntries(rows);}catch{setError(true);}finally{setLoading(false);}}
+ useEffect(()=>{const initial=setTimeout(load,0);const timer=setInterval(()=>setNow(Date.now()),30000);return()=>{clearTimeout(initial);clearInterval(timer)};},[]);
  const events=upcomingEvents(entries,now),featured=events[0];
  const albums=entries.filter(e=>e.kind==='album'&&e.photos.length>0&&e.status==='published');
  const state=(type:string)=>loading?<p role="status">Carregando {type}…</p>:error?<div role="alert" className="notice">Não foi possível carregar {type}. <button onClick={load}>Tentar novamente</button></div>:<Empty className="empty-block"><EmptyHeader><EmptyTitle>{type==='eventos'?'Novos encontros vêm por aí.':'Nossa história, em imagens.'}</EmptyTitle><EmptyDescription>{type==='eventos'?'Acompanhe aqui os próximos eventos especiais. Enquanto isso, esperamos você nos cultos regulares.':'As fotos da nossa comunidade aparecerão aqui assim que forem publicadas.'}</EmptyDescription></EmptyHeader></Empty>;

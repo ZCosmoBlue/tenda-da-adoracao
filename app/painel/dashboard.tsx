@@ -27,11 +27,11 @@ async function optimize(file:File):Promise<File>{
 export default function Dashboard({userId}:{userId:string}){
  const [entries,setEntries]=useState<Entry[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[editing,setEditing]=useState<Entry|null>(null),[busy,setBusy]=useState(false),[upload,setUpload]=useState<{done:number;total:number}|null>(null),[remove,setRemove]=useState<Photo[]|null>(null),[removeError,setRemoveError]=useState('');
  const [pending,setPending]=useState<File[]>([]),[previews,setPreviews]=useState<string[]>([]),[closeConfirm,setCloseConfirm]=useState(false);
- useEffect(()=>{const urls=pending.map(file=>URL.createObjectURL(file));setPreviews(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[pending]);
+ useEffect(()=>{const urls=pending.map(file=>URL.createObjectURL(file));let active=true;queueMicrotask(()=>{if(active)setPreviews(urls)});return()=>{active=false;urls.forEach(url=>URL.revokeObjectURL(url))};},[pending]);
  const draft=useLocalDraft(userId,editing,pending.length);
  const lock=useRef(false),formRef=useRef<HTMLFormElement>(null);
  async function refresh(){const rows:Entry[]=await api<Entry[]>('/api/entries?admin=1');setEntries(rows);return rows;}
- useEffect(()=>{refresh().catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
+ useEffect(()=>{let active=true;queueMicrotask(()=>{if(!active)return;refresh().catch(e=>setError(e.message)).finally(()=>setLoading(false));});return()=>{active=false;};},[]);
  useEffect(()=>{if(!editing)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[editing]);
  function choose(entry:Entry){setPending([]);setEditing({...entry,photos:[...entry.photos]});setError('');requestAnimationFrame(()=>{document.getElementById('title')?.focus({preventScroll:true});document.getElementById('editor')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});});}
  function restoreDraft(){

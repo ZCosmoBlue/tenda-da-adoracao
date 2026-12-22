@@ -16,7 +16,7 @@ Não inclui contas/senhas/sessões do Supabase, arquivos órfãos no Storage, es
 node scripts/verify-backup.mjs "C:\caminho\tenda-backup-2026-11-17.json"
 ```
 
-O limite desta ferramenta é 32 MB de fotos por backup. Se ultrapassar, a exportação falha explicitamente, sem fornecer cópia incompleta. Nesse caso, deve-se preparar exportação assistida em lotes via Storage antes de apagar qualquer conteúdo. Não há agendamento automático nem promessa de recuperação por horário.
+A exportação manual aceita até 128 MiB de fotos, com até 8 MiB e 20 arquivos por lote. O painel reúne os lotes em um único JSON de até 224 MiB. Se o conteúdo mudar, reinicie a cópia. Para galerias maiores, providencie exportação assistida. Não há agendamento automático.
 
 ## Recuperação assistida
 

@@ -1,5 +1,5 @@
 import {memberDatabase,publicDatabase,databaseError} from '@/lib/storage';
-import {authorize,requireOwner,failure,json,ApiError} from '@/lib/security';
+import {requireOwner,failure,json,ApiError} from '@/lib/security';
 import {defaults} from '@/lib/church-settings';
 import {z} from 'zod';
 export const dynamic='force-dynamic';
