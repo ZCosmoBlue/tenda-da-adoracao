@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from './document-link';
 import {redirect} from 'next/navigation';
 import {Logout,PasswordForm} from './account-controls';
 import UsersEditor from './users-editor';
