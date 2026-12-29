@@ -404,7 +404,7 @@
 .nb-content:has(img) {
   container-type: inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 36%;
+  grid-template-columns: minmax(0, 1fr) 42%;
   column-gap: clamp(12px, 3vw, 36px);
   align-content: start;
 }
@@ -412,14 +412,14 @@
   grid-column: 1;
   min-width: 0;
 }
-.nb-content > a:has(img) {
+.nb-content > .nb-zoom {
   grid-column: 2;
   grid-row: 1 / 6;
-  align-self: start;
+  align-self: center;
   padding: 0;
   cursor: zoom-in;
 }
-.nb-content > a:has(img) img {
+.nb-content > .nb-zoom img {
   display: block;
   height: auto;
   max-height: 360px;
@@ -428,8 +428,49 @@
   .nb-content:has(img) > :is(.nb-row, h3, time) {
     grid-column: 1 / -1;
   }
-  .nb-content > a:has(img) {
+  .nb-content > .nb-zoom {
     grid-row: 4 / 6;
     margin-top: 16px;
   }
+}
+
+.nb-copy {
+  margin: 14px 0 0;
+}
+.nb-content .nb-copy p {
+  margin: 0;
+}
+.nb-content .nb-copy p + p {
+  margin-top: 0.7em;
+}
+.nb-copy strong {
+  font-weight: 700;
+  color: inherit;
+}
+.nb-lightbox[data-slot="dialog-content"] {
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 96dvh;
+  padding: 10px;
+  gap: 8px;
+  background: #101b14;
+  border: 0;
+  color: white;
+}
+.nb-lightbox img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(96vw - 20px);
+  max-height: calc(96dvh - 78px);
+  object-fit: contain;
+  border-radius: 6px;
+}
+.nb-lightbox button {
+  justify-self: end;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #244630;
+  color: white;
+  cursor: pointer;
 }

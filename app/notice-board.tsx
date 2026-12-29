@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogTrigger,
+  DialogClose,
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
@@ -95,6 +97,30 @@ function Badge({ n }: { n: Notice }) {
     </span>
   );
 }
+const publicationDate = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "long",
+  timeZone: "America/Porto_Velho",
+});
+function NoticeText({ body }: { body: string }) {
+  const date =
+    /(\b\d{1,2}\s+de\s+(?:janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s+de\s+\d{4}\b)/i;
+  return (
+    <div className="nb-copy">
+      {body
+        .trim()
+        .split(/\r?\n[ \t]*(?:\r?\n[ \t]*)+/)
+        .map((paragraph, i) => (
+          <p key={i}>
+            {paragraph
+              .split(date)
+              .map((part, j) =>
+                j % 2 ? <strong key={j}>{part}</strong> : part,
+              )}
+          </p>
+        ))}
+    </div>
+  );
+}
 function Card({ n, manage = false }: { n: Notice; manage?: boolean }) {
   const src = n.payload
     ? "data:" + n.mime + ";base64," + n.payload
@@ -113,20 +139,47 @@ function Card({ n, manage = false }: { n: Notice; manage?: boolean }) {
             <Pin size={15} /> Fixado
           </span>
         )}
-        <small>Prioridade {n.priority.toLowerCase()}</small>
+        {n.priority === "Crítica" && <small>Prioridade crítica</small>}
       </div>
       <h3>{n.title}</h3>
-      <time dateTime={n.starts}>{format(n.starts)} · Porto Velho</time>
-      <p>{n.body}</p>
+      <time dateTime={n.starts}>
+        {publicationDate.format(new Date(n.starts))}
+      </time>
+      <NoticeText body={n.body} />
       {n.mime &&
         (n.mime === "application/pdf" ? (
           <a download="aviso.pdf" href={src}>
             <Paperclip size={17} /> Baixar PDF
           </a>
         ) : (
-          <a href={src} target="_blank" rel="noopener noreferrer">
-            <img loading="lazy" src={src} alt={"Imagem do aviso " + n.title} />
-          </a>
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                className="nb-zoom"
+                type="button"
+                aria-label={"Ampliar imagem de " + n.title}
+              >
+                <img
+                  loading="lazy"
+                  src={src}
+                  alt={"Imagem do aviso " + n.title}
+                />
+              </button>
+            </DialogTrigger>
+            <DialogContent
+              className="nb-lightbox"
+              showCloseButton={false}
+              aria-describedby={undefined}
+            >
+              <DialogTitle className="sr-only">{n.title}</DialogTitle>
+              <DialogClose asChild>
+                <button type="button" aria-label="Fechar imagem">
+                  Fechar ×
+                </button>
+              </DialogClose>
+              <img src={src} alt={"Imagem ampliada de " + n.title} />
+            </DialogContent>
+          </Dialog>
         ))}
       {n.link && /^https:\/\//.test(n.link) && (
         <a href={n.link} target="_blank" rel="noopener noreferrer">
