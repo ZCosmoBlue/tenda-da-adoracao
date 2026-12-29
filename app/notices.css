@@ -401,3 +401,40 @@
     color: white;
   }
 }
+
+/* Give illustrated notices a full row, including in narrow card grids. */
+.nb-grid > article:has(.nb-content img) {
+  grid-column: 1 / -1;
+}
+.nb-content:has(img) {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36%;
+  column-gap: clamp(12px, 3vw, 36px);
+  align-content: start;
+}
+.nb-content:has(img) > * {
+  grid-column: 1;
+  min-width: 0;
+}
+.nb-content > a:has(img) {
+  grid-column: 2;
+  grid-row: 1 / 6;
+  align-self: start;
+  padding: 0;
+  cursor: zoom-in;
+}
+.nb-content > a:has(img) img {
+  display: block;
+  height: auto;
+  max-height: 360px;
+}
+@container (max-width: 580px) {
+  .nb-content:has(img) > :is(.nb-row, h3, time) {
+    grid-column: 1 / -1;
+  }
+  .nb-content > a:has(img) {
+    grid-row: 4 / 6;
+    margin-top: 16px;
+  }
+}
