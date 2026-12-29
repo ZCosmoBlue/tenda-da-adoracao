@@ -29,8 +29,7 @@
   justify-content: space-between;
   margin-bottom: 28px;
 }
-.nb-label,
-.nb-new {
+.nb-label {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -267,9 +266,6 @@
   border-bottom: 1px solid #d9e1db;
   padding: 8px;
 }
-.nb .nb-new {
-  color: #205934;
-}
 @media (max-width: 820px) {
   .nb-stats {
     grid-template-columns: repeat(2, 1fr);
@@ -368,7 +364,6 @@
   .nb-content p,
   .nb-content time,
   .nb small,
-  .nb .nb-new,
   .nb-dialog small,
   .nb-dialog details p {
     color: #c3dfc9;

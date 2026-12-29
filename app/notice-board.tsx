@@ -9,7 +9,6 @@ import {
   Megaphone,
   Wrench,
   Paperclip,
-  Check,
   Plus,
   History,
   ExternalLink,
@@ -68,8 +67,6 @@ type Log = {
 };
 type Feed = {
   rows: Notice[];
-  reads: Record<string, number>;
-  signed: boolean;
   now: string;
 };
 async function request(url: string, input?: unknown) {
@@ -162,11 +159,6 @@ export default function NoticeBoard({ manage = false }: { manage?: boolean }) {
     try {
       const f = await request(api + (manage ? "?manage=1" : ""));
       if (id !== seq.current) return;
-      if (!f.signed)
-        try {
-          f.reads =
-            JSON.parse(localStorage.getItem("tenda:leituras") || "{}") || {};
-        } catch {}
       setFeed(f);
       fail("");
     } catch {
@@ -200,8 +192,7 @@ export default function NoticeBoard({ manage = false }: { manage?: boolean }) {
     }
   }, [feed, reload]);
   const rows = feed?.rows || [],
-    now = Date.parse(feed?.now || ""),
-    read = (n: Notice) => feed?.reads[n.id] === n.revision;
+    now = Date.parse(feed?.now || "");
   const matches = rows.filter(
     (n) =>
       (!status || phase(n, now) === status) &&
@@ -211,8 +202,7 @@ export default function NoticeBoard({ manage = false }: { manage?: boolean }) {
         .includes(search.trim().toLowerCase()),
   );
   const last = Math.max(0, Math.ceil(matches.length / 6) - 1),
-    index = Math.min(page, last),
-    unread = rows.filter((n) => !read(n)).length;
+    index = Math.min(page, last);
   async function run(fn: () => Promise<void>) {
     if (busy) return;
     lock(true);
@@ -234,17 +224,6 @@ export default function NoticeBoard({ manage = false }: { manage?: boolean }) {
       show(false);
       notify(action === "delete" ? "Aviso excluído." : "Alterações salvas.");
       await reload();
-    });
-  }
-  function mark(n: Notice) {
-    void run(async () => {
-      if (!feed) return;
-      const reads = { ...feed.reads, [n.id]: n.revision };
-      if (feed.signed)
-        await request(api + "?read=1", { id: n.id, revision: n.revision });
-      else localStorage.setItem("tenda:leituras", JSON.stringify(reads));
-      setFeed({ ...feed, reads });
-      notify("Aviso marcado como lido.");
     });
   }
   function open(n: Notice) {
@@ -323,13 +302,7 @@ export default function NoticeBoard({ manage = false }: { manage?: boolean }) {
               <Plus /> Novo aviso
             </Button>
           </div>
-        ) : (
-          feed && (
-            <span className="nb-tag" aria-live="polite">
-              {unread} {unread === 1 ? "não lido" : "não lidos"}
-            </span>
-          )
-        )}
+        ) : null}
       </div>
       {!remove && !logs && feedback}
       {!feed && !error && (
@@ -493,16 +466,7 @@ export default function NoticeBoard({ manage = false }: { manage?: boolean }) {
         <div className="nb-grid">
           {rows.map((n) => (
             <article key={n.id}>
-              {!read(n) && <strong className="nb-new">Novo</strong>}
               <Card n={n} />
-              <Button
-                variant="outline"
-                disabled={busy || read(n)}
-                onClick={() => mark(n)}
-              >
-                <Check />
-                {read(n) ? "Lido" : "Marcar como lido"}
-              </Button>
             </article>
           ))}
         </div>
@@ -765,7 +729,7 @@ export default function NoticeBoard({ manage = false }: { manage?: boolean }) {
           </DialogTitle>
           <DialogDescription>
             {remove
-              ? "O aviso e as leituras serão removidos. O histórico será mantido."
+              ? "O aviso será removido. O histórico será mantido."
               : logs
                 ? "Alterações mais recentes primeiro · Porto Velho"
                 : "Confira o conteúdo antes de salvar."}

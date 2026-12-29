@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   ApiError,
-  authorize,
   requireOwner,
   isAdmin,
   json,
@@ -81,19 +80,7 @@ export async function GET(req: Request) {
       rows.push(...(data || []));
       if (!data || data.length < 500) break;
     }
-    const reads: Record<string, number> = {};
-    if (user && !manage)
-      for (let i = 0; ; i += 500) {
-        const { data, error } = await db
-          .from("church_notice_reads")
-          .select("notice_id,revision")
-          .order("notice_id")
-          .range(i, i + 499);
-        databaseError(error);
-        for (const r of data || []) reads[r.notice_id] = r.revision;
-        if (!data || data.length < 500) break;
-      }
-    return json({ rows, reads, signed: !!user, now });
+    return json({ rows, now });
   } catch (e) {
     return failure(
       e instanceof z.ZodError ? new ApiError(400, "Consulta inválida.") : e,
@@ -102,8 +89,7 @@ export async function GET(req: Request) {
 }
 export async function POST(req: Request) {
   try {
-    const read = new URL(req.url).searchParams.has("read");
-    const user = read ? await authorize(req) : await requireOwner(req);
+    await requireOwner(req);
     const db = await memberDatabase();
     const invalid = new ApiError(
       400,
@@ -115,14 +101,6 @@ export async function POST(req: Request) {
       unknown
     >;
     if (!input) throw invalid;
-    if (read) {
-      const { id, revision } = key.parse(input);
-      const { error } = await db
-        .from("church_notice_reads")
-        .upsert({ notice_id: id, user_id: user.userId, revision });
-      databaseError(error);
-      return json({ ok: true });
-    }
     const table = db.from("church_notices");
     if (input.action === "create") {
       const row = noticeSchema.parse(input.value);
